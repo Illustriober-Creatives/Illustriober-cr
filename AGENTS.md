@@ -1,7 +1,8 @@
 # AGENTS.md
 
+## Project
+
 Illustriober Creatives Platform: a full-stack monorepo. A Next.js marketing site and client portal run on Vercel. An Express API and PostgreSQL run on a VPS. TypeScript, Prisma, npm workspaces.
-Git, PR, commit and prose rules come from the global build standards. This file holds project facts only.
 
 ## Commands
 
@@ -9,6 +10,17 @@ Git, PR, commit and prose rules come from the global build standards. This file 
 - `npm run dev --workspace apps/web` / `apps/api`: Next.js on :3000, Express on :4000 (`tsx watch`)
 - `npm run build`: build everything (shared first); `npm run lint --workspace apps/web`
 - `npm test --workspace apps/api` / `apps/web`: Vitest. API tests use Supertest and sit beside the source as `*.test.ts`
+
+## Branch model & deploy
+
+- **Branches:** trunk. Work goes on short-lived `feat/`, `fix/`, `docs/` (and similar) branches and lands on `main` by PR. There is no staging branch or environment.
+- **On a PR:** `.github/workflows/deploy-vps.yml` runs only its `verify` job (API build and tests). Vercel builds a preview of the web app.
+- **Web:** Vercel, from `main`.
+- **API:** Contabo VPS at `https://api.illustriober.com`. nginx and Let's Encrypt sit in front of port 4000, which is closed to the internet. PostgreSQL runs on the same host, local only.
+- **Pipeline:** a push to `main` runs `.github/workflows/deploy-vps.yml`. `verify` builds and tests, then `deploy` runs `.github/scripts/deploy-api.sh` over SSH. The script backs up the files and the database, runs `prisma migrate deploy`, restarts the service, and restores the old files if `/health` does not answer.
+- **GitHub settings the workflow needs:** secrets `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, and variable `VPS_HOST_FINGERPRINT` (the server's ed25519 host key fingerprint).
+- **Server layout:** code in `/opt/illustriober/app`, systemd unit `illustriober-api`, secrets in `/etc/illustriober/api.env` (root:illustriober, mode 640). The service runs as the no-login user `illustriober`. CI connects as `deploy`, which can only restart that unit and take a database dump.
+- **Admin access:** the owner's SSH alias is `illustriober-vps`. `srv help` on the server lists the health and maintenance commands.
 
 ## Architecture
 
@@ -69,7 +81,7 @@ POST /api/auth/refresh
 GET  /api/auth/me          # Requires Bearer access token
 ```
 
-## Database
+### Database
 
 Prisma schema: `apps/api/prisma/schema.prisma`. Key tables: users, refresh tokens, enquiries, projects, tickets, comments.
 
@@ -88,16 +100,7 @@ Prisma schema: `apps/api/prisma/schema.prisma`. Key tables: users, refresh token
 `prisma db push` is for local bootstrap and disposable databases only. Production changes go through migrations.
 The runtime client prefers `DIRECT_DATABASE_URL` over `DATABASE_URL`. The Prisma CLI follows the same rule through `apps/api/prisma.config.ts`.
 
-## Deployment
-
-- **Web:** Vercel, from `main`.
-- **API:** Contabo VPS at `https://api.illustriober.com`. nginx and Let's Encrypt sit in front of port 4000, which is closed to the internet. PostgreSQL runs on the same host, local only.
-- **Pipeline:** a push to `main` runs `.github/workflows/deploy-vps.yml`. `verify` builds and tests, then `deploy` runs `.github/scripts/deploy-api.sh` over SSH. The script backs up the files and the database, runs `prisma migrate deploy`, restarts the service, and restores the old files if `/health` does not answer.
-- **GitHub settings the workflow needs:** secrets `VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, and variable `VPS_HOST_FINGERPRINT` (the server's ed25519 host key fingerprint).
-- **Server layout:** code in `/opt/illustriober/app`, systemd unit `illustriober-api`, secrets in `/etc/illustriober/api.env` (root:illustriober, mode 640). The service runs as the no-login user `illustriober`. CI connects as `deploy`, which can only restart that unit and take a database dump.
-- **Admin access:** the owner's SSH alias is `illustriober-vps`. `srv help` on the server lists the health and maintenance commands.
-
-## Environment
+## Environment & Secrets
 
 Local `apps/api/.env`: see `apps/api/.env.example`. Production: `/etc/illustriober/api.env`, never in git, never printed. Web: `apps/web/.env.local` (`NEXT_PUBLIC_API_URL`, `API_PROXY_URL`).
 
@@ -133,3 +136,11 @@ Local `apps/api/.env`: see `apps/api/.env.example`. Production: `/etc/illustriob
 
 **Rate limiter trusts a forgeable header**
 - `src/middleware/rateLimit.ts` keys clients by the first `X-Forwarded-For` value. Anyone calling the API host directly can forge it. Do not rely on it as brute-force protection until proxy trust is fixed.
+
+## Design source of truth
+
+Public site: [`docs/public-site-design-system.md`](docs/public-site-design-system.md). Tokens, type and copy rules live there, not here.
+
+---
+
+Rules from Itsriober/build-standards are installed with `install.sh --project` and load automatically. Do not restate them here.
