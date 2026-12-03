@@ -34,3 +34,6 @@ Inspirations/
 
 # Git worktrees (superpowers subagent-driven-development)
 .worktrees/
+
+# build-standards project install (local symlink)
+.claude/rules/build-standards
