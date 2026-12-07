@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import localFont from "next/font/local";
 import { SiteChrome } from "@/components/SiteChrome";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
@@ -45,6 +46,15 @@ export const metadata: Metadata = {
   robots: getRobots(),
 };
 
+// Archivo (OFL), self-hosted so builds need no remote font fetch. Variable weight and width.
+const archivo = localFont({
+  src: "../fonts/archivo-latin-wdth-normal.woff2",
+  variable: "--font-archivo",
+  weight: "100 900",
+  display: "swap",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
+});
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -55,7 +65,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className="h-full antialiased"
+      className={`${archivo.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
