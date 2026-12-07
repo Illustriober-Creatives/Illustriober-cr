@@ -51,13 +51,10 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     };
   }, [hydrated, reduceMotion]);
 
-  if (!hydrated || reduceMotion) {
-    return <>{children}</>;
-  }
-
+  // Keep children in the same slot either way: moving them would remount the whole page after hydration.
   return (
     <>
-      <ReactLenis root options={smoothScrollOptions} ref={lenisRef} />
+      {hydrated && !reduceMotion ? <ReactLenis root options={smoothScrollOptions} ref={lenisRef} /> : null}
       {children}
     </>
   );
