@@ -1,0 +1,350 @@
+/*
+ * Home page system (docs/superpowers/specs/2026-12-07-home-page-design.md)
+ * Pine field for the hero and closing band, cool Mist for reading sections,
+ * Signal orange only for the primary action and live status.
+ */
+
+.home {
+  --pine: #0e2a22;
+  --pine-raised: #14382d;
+  --forest: #1f4d3d;
+  --mist: #eef2ef;
+  --ink: #14181a;
+  --ink-soft: #4a5550;
+  --signal: #f39314;
+  --on-pine: #e7eee9;
+  --on-pine-soft: rgba(231, 238, 233, 0.68);
+
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+
+  font-family: var(--font-body);
+  font-stretch: 100%;
+  background: var(--mist);
+  color: var(--ink);
+  /* Let the pine hero run up behind the fixed navbar instead of under a cream strip. */
+  margin-top: calc(var(--navbar-height) * -1);
+}
+
+@media (max-width: 768px) {
+  .home {
+    margin-top: calc(var(--navbar-mobile-height) * -1);
+  }
+}
+
+/* Wide, heavy cut for headlines: the page's typographic voice. */
+.display {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  background: var(--pine);
+  color: var(--on-pine);
+}
+
+.heroLine {
+  display: block;
+}
+
+.lede {
+  color: var(--on-pine-soft);
+}
+
+.primaryAction {
+  display: inline-flex;
+  min-height: 3.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  background: var(--signal);
+  padding: 0 1.75rem;
+  font-weight: 700;
+  color: var(--ink);
+  transition: transform 200ms ease, background-color 200ms ease;
+}
+
+.primaryAction:hover {
+  background: #ffa733;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .primaryAction:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.quietAction {
+  display: inline-flex;
+  min-height: 3.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  text-decoration-color: rgba(231, 238, 233, 0.35);
+}
+
+.quietAction:hover {
+  text-decoration-color: var(--signal);
+}
+
+.hero :focus-visible,
+.closing :focus-visible {
+  outline-color: var(--signal);
+}
+
+/* ---------- Live check panel ---------- */
+
+.check {
+  border: 1px solid rgba(231, 238, 233, 0.14);
+  border-radius: 1.25rem;
+  background: var(--pine-raised);
+  padding: 1.5rem;
+}
+
+.checkTitle {
+  font-family: var(--font-body);
+  font-stretch: 100%;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--on-pine-soft);
+}
+
+.checkRows {
+  margin-top: 1rem;
+  display: grid;
+}
+
+.checkRow {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr;
+  column-gap: 0.875rem;
+  padding: 1rem 0;
+  border-top: 1px solid rgba(231, 238, 233, 0.12);
+}
+
+.checkStatus {
+  grid-row: span 3;
+  margin-top: 0.2rem;
+  display: grid;
+  height: 1.25rem;
+  width: 1.25rem;
+  place-items: center;
+  border-radius: 999px;
+  border: 2px solid var(--signal);
+  color: var(--pine);
+}
+
+.checkRow[data-state="checking"] .checkStatus {
+  border-top-color: transparent;
+}
+
+.checkRow[data-state="done"] .checkStatus {
+  background: var(--signal);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .checkRow[data-state="checking"] .checkStatus {
+    animation: spin 900ms linear infinite;
+  }
+
+  .checkRow[data-state="done"] .checkValue,
+  .checkRow[data-state="done"] .checkDetail {
+    animation: settle 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+.checkLabel {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--on-pine-soft);
+}
+
+.checkValue {
+  margin-top: 0.125rem;
+  font-stretch: 112%;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--on-pine);
+}
+
+.checkRow[data-state="checking"] .checkValue {
+  color: var(--on-pine-soft);
+  font-weight: 500;
+}
+
+.checkDetail {
+  margin-top: 0.125rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--on-pine-soft);
+}
+
+.checkNote {
+  border-top: 1px solid rgba(231, 238, 233, 0.12);
+  padding-top: 1rem;
+  font-size: 0.75rem;
+  color: var(--on-pine-soft);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Services ---------- */
+
+.serviceRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem 2rem;
+  align-items: center;
+  min-height: 3.5rem;
+  border-top: 1px solid rgba(20, 24, 26, 0.14);
+  padding: 1.5rem 0.25rem;
+  transition: background-color 200ms ease;
+}
+
+@media (min-width: 768px) {
+  .serviceRow {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) auto;
+    padding: 2rem 1rem;
+  }
+}
+
+.serviceRow:hover,
+.serviceRow:focus-visible {
+  background: #ffffff;
+}
+
+.serviceArrow {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  height: 2.75rem;
+  width: 2.75rem;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 24, 26, 0.2);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease, border-color 200ms ease;
+}
+
+@media (min-width: 768px) {
+  .serviceArrow {
+    grid-column: 3;
+  }
+}
+
+.serviceRow:hover .serviceArrow,
+.serviceRow:focus-visible .serviceArrow {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--mist);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .serviceRow:hover .serviceArrow,
+  .serviceRow:focus-visible .serviceArrow {
+    transform: translateX(4px);
+  }
+}
+
+.serviceText {
+  grid-column: 1 / -1;
+  color: var(--ink-soft);
+}
+
+@media (min-width: 768px) {
+  .serviceText {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+/* ---------- Standard ---------- */
+
+.standard {
+  background: #ffffff;
+}
+
+.pillar {
+  border-top: 3px solid var(--ink);
+  padding-top: 1.25rem;
+}
+
+.pillarSecure {
+  border-top-color: var(--signal);
+}
+
+.pillarList li {
+  position: relative;
+  padding-left: 1.25rem;
+  color: var(--ink-soft);
+}
+
+.pillarList li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  height: 6px;
+  width: 6px;
+  border-radius: 999px;
+  background: var(--forest);
+}
+
+/* ---------- Process ---------- */
+
+.step {
+  border-top: 1px solid rgba(20, 24, 26, 0.18);
+  padding-top: 1rem;
+}
+
+.stepNumber {
+  font-stretch: 125%;
+  font-weight: 800;
+  color: var(--forest);
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+.textLink {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--signal);
+}
+
+/* ---------- Closing ---------- */
+
+.closing {
+  background: var(--pine);
+  color: var(--on-pine);
+}
