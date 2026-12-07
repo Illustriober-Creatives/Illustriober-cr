@@ -28,6 +28,9 @@ const nextConfig: NextConfig = {
   // Compression and caching
   compress: true,
 
+  // Don't advertise the framework in an X-Powered-By header.
+  poweredByHeader: false,
+
   // Generate static sitemap at build time
   async headers() {
     return [
@@ -43,8 +46,21 @@ const nextConfig: NextConfig = {
             value: "SAMEORIGIN",
           },
           {
-            key: "X-XSS-Protection",
-            value: "1; mode=block",
+            // Two years. No includeSubDomains: every subdomain must serve HTTPS before that is added.
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+          },
+          {
+            key: "Cross-Origin-Opener-Policy",
+            value: "same-origin",
           },
         ],
       },
