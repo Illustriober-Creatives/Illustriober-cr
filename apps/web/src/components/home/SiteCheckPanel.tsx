@@ -9,6 +9,7 @@ import {
   describeSpeed,
   findSecurityHeaders,
   getLoadTimeMs,
+  timingsBelongToPage,
 } from "@/lib/siteChecks";
 import styles from "./home.module.css";
 
@@ -32,19 +33,21 @@ function whenLoaded(): Promise<void> {
 }
 
 async function runChecks(): Promise<CheckResult[]> {
+  const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  const ownTimings = timingsBelongToPage(entry, window.location.pathname, performance.now());
+
   await whenLoaded();
   // loadEventEnd is only filled in once the load handlers have returned.
   await new Promise((resolve) => window.setTimeout(resolve, 0));
 
-  const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
-  const loadMs = getLoadTimeMs(entry);
   const headers = await readHeaders();
-
   const firstPaint = performance.getEntriesByName("first-contentful-paint")[0];
-  const firstPaintMs = firstPaint ? Math.round(firstPaint.startTime) : null;
+  const speed = ownTimings
+    ? describeSpeed(firstPaint ? Math.round(firstPaint.startTime) : null, getLoadTimeMs(entry))
+    : { value: "Not measured", detail: "You arrived from another page. Reload to time this one." };
 
   return [
-    describeSpeed(firstPaintMs, loadMs),
+    speed,
     describeDelivery(headers),
     describeSecurity(window.location.protocol, headers ? findSecurityHeaders(headers) : null),
   ];
@@ -90,7 +93,7 @@ export function SiteCheckPanel() {
           </li>
         ))}
       </ul>
-      <p className={styles.checkNote}>Measured in your browser when this page loaded.</p>
+      <p className={styles.checkNote}>Timings from this page load in your browser. Delivery and security from a fresh request to this page.</p>
     </section>
   );
 }

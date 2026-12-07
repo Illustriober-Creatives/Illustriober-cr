@@ -6,6 +6,7 @@ import {
   findSecurityHeaders,
   formatLoadTime,
   getLoadTimeMs,
+  timingsBelongToPage,
 } from "./siteChecks";
 
 describe("getLoadTimeMs", () => {
@@ -81,15 +82,34 @@ describe("describeDelivery", () => {
     });
   });
 
-  it("falls back to the static-page fact without edge headers", () => {
-    expect(describeDelivery(new Headers())).toEqual({
+  it("does not claim a pre-built page on an edge cache miss without other evidence", () => {
+    const headers = new Headers({ "x-vercel-id": "fra1::abc", "x-vercel-cache": "MISS" });
+
+    expect(describeDelivery(headers)).toEqual({
+      value: "Rendered on request",
+      detail: "Served from the FRA1 edge location",
+    });
+  });
+
+  it("uses the Next.js prerender header as evidence outside Vercel", () => {
+    expect(describeDelivery(new Headers({ "x-nextjs-prerender": "1" }))).toEqual({
       value: "Pre-built page",
       detail: "No server work is needed to show it",
     });
   });
 
-  it("handles a failed header read", () => {
-    expect(describeDelivery(null).value).toBe("Pre-built page");
+  it("says the page was rendered on request when nothing shows it was pre-built", () => {
+    expect(describeDelivery(new Headers())).toEqual({
+      value: "Rendered on request",
+      detail: "The server generated this response",
+    });
+  });
+
+  it("says so when the headers could not be read", () => {
+    expect(describeDelivery(null)).toEqual({
+      value: "Not confirmed",
+      detail: "Delivery headers could not be read",
+    });
   });
 });
 
@@ -110,5 +130,29 @@ describe("describeSpeed", () => {
 
   it("says so when nothing was measured", () => {
     expect(describeSpeed(null, null).value).toBe("Not measured");
+  });
+});
+
+describe("timingsBelongToPage", () => {
+  const entry = { name: "https://illustriober.com/", loadEventEnd: 900 };
+
+  it("accepts the tab's own load of this page, read just after it finished", () => {
+    expect(timingsBelongToPage(entry, "/", 1500)).toBe(true);
+  });
+
+  it("accepts it while the load event is still pending", () => {
+    expect(timingsBelongToPage({ ...entry, loadEventEnd: 0 }, "/", 400)).toBe(true);
+  });
+
+  it("rejects timings from another page the tab loaded first", () => {
+    expect(timingsBelongToPage({ ...entry, name: "https://illustriober.com/work" }, "/", 1500)).toBe(false);
+  });
+
+  it("rejects stale timings when the visitor comes back to this page later", () => {
+    expect(timingsBelongToPage(entry, "/", 60_000)).toBe(false);
+  });
+
+  it("rejects a missing entry", () => {
+    expect(timingsBelongToPage(undefined, "/", 100)).toBe(false);
   });
 });

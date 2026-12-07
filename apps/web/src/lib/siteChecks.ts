@@ -24,6 +24,23 @@ export function getLoadTimeMs(entry: NavigationTiming | undefined): number | nul
   return Math.round(end - entry.startTime);
 }
 
+/** How long after the load event the panel may still claim the browser's timings as its own. */
+export const FRESH_TIMING_WINDOW_MS = 3000;
+
+/**
+ * Browser load timings describe the first document the tab loaded. They belong to this page only if
+ * that document was this page and the panel is reading them right after it loaded, not after the
+ * visitor navigated around the site and came back.
+ */
+export function timingsBelongToPage(
+  entry: Pick<PerformanceNavigationTiming, "name" | "loadEventEnd"> | undefined,
+  pathname: string,
+  nowMs: number,
+): boolean {
+  if (!entry || new URL(entry.name).pathname !== pathname) return false;
+  return entry.loadEventEnd === 0 || nowMs - entry.loadEventEnd < FRESH_TIMING_WINDOW_MS;
+}
+
 export function formatLoadTime(ms: number): string {
   const seconds = ms / 1000;
   return `${seconds < 10 ? seconds.toFixed(2) : seconds.toFixed(1)} s`;
@@ -52,17 +69,21 @@ export function describeSecurity(protocol: string, found: string[] | null): Chec
   return { value, detail: `${found.length} security ${noun} sent${list}` };
 }
 
+const CACHED = new Set(["HIT", "PRERENDER", "STALE"]);
+
 export function describeDelivery(headers: Headers | null): CheckResult {
-  const region = headers?.get("x-vercel-id")?.split("::")[0];
-  const cache = headers?.get("x-vercel-cache")?.toUpperCase();
-  const cached = cache === "HIT" || cache === "PRERENDER" || cache === "STALE";
+  if (!headers) return { value: "Not confirmed", detail: "Delivery headers could not be read" };
 
-  if (region) {
-    return {
-      value: cached ? "Pre-built and cached" : "Pre-built page",
-      detail: `Served from the ${region.toUpperCase()} edge location`,
-    };
-  }
+  const region = headers.get("x-vercel-id")?.split("::")[0];
+  const cached = CACHED.has(headers.get("x-vercel-cache")?.toUpperCase() ?? "");
+  const prebuilt = cached || headers.has("x-nextjs-prerender");
 
-  return { value: "Pre-built page", detail: "No server work is needed to show it" };
+  const value = cached ? "Pre-built and cached" : prebuilt ? "Pre-built page" : "Rendered on request";
+  const detail = region
+    ? `Served from the ${region.toUpperCase()} edge location`
+    : prebuilt
+      ? "No server work is needed to show it"
+      : "The server generated this response";
+
+  return { value, detail };
 }
