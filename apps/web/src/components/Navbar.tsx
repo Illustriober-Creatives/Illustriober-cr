@@ -18,7 +18,7 @@ export function Navbar() {
 
   return (
     <nav className="fixed left-1/2 top-4 z-50 w-[calc(100%-2rem)] max-w-7xl -translate-x-1/2">
-      <div className="border border-black/10 bg-[#FFFDF8]/95 px-4 py-3 shadow-[0_8px_24px_rgba(23,23,23,0.08)] backdrop-blur md:rounded-full md:px-6">
+      <div className="rounded-2xl border border-black/10 bg-[#FFFDF8]/95 px-4 py-3 shadow-[0_8px_24px_rgba(23,23,23,0.08)] backdrop-blur md:rounded-full md:px-6">
         <div className="flex items-center justify-between gap-4">
           <Link className="flex items-center gap-2.5" href="/" onClick={closeMenu}>
             <span className="grid h-8 w-8 place-items-center rounded-full bg-[#F39314] font-display text-lg font-bold text-[#171717]">il</span>
