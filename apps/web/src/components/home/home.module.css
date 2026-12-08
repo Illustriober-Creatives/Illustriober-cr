@@ -348,3 +348,70 @@
   background: var(--pine);
   color: var(--on-pine);
 }
+
+/* ---------- Sample B: typed services headline ---------- */
+
+.typedShell {
+  position: relative;
+}
+
+.typedSlot {
+  display: grid;
+}
+
+.typedSizer,
+.typedLive {
+  grid-area: 1 / 1;
+}
+
+.typedSizer {
+  visibility: hidden;
+}
+
+.typedCaret {
+  display: inline-block;
+  width: 0.08em;
+  height: 0.78em;
+  margin-left: 0.06em;
+  background: var(--signal);
+  vertical-align: -0.04em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .typedCaret[data-blink="true"] {
+    animation: caretBlink 1s steps(1, end) infinite;
+  }
+}
+
+@keyframes caretBlink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.typedControl {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  height: 2.75rem;
+  width: 2.75rem;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(231, 238, 233, 0.22);
+  color: var(--on-pine-soft);
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.typedControl:hover {
+  border-color: var(--signal);
+  color: var(--on-pine);
+}
+
+.motto {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--on-pine);
+}

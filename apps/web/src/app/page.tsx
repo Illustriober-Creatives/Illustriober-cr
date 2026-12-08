@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { ProjectGallery } from "@/components/ProjectGallery";
 import { SiteCheckPanel } from "@/components/home/SiteCheckPanel";
+import { TypedServices } from "@/components/home/TypedServices";
 import styles from "@/components/home/home.module.css";
 import { services } from "@/content/services";
 import { createMetadata } from "@/lib/seo";
@@ -54,13 +55,10 @@ export default function Home() {
       <section className={styles.hero}>
         <div className={`${container} grid gap-12 pb-16 pt-36 md:pb-24 md:pt-44 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)] lg:items-center lg:gap-16`}>
           <div>
-            <h1 className={`${styles.display} text-[clamp(2.1rem,9.4vw,4rem)] lg:text-[clamp(4rem,5.4vw,5.25rem)]`}>
-              <span className={styles.heroLine}>Fast to load.</span>
-              <span className={styles.heroLine}>Ready to scale.</span>
-              <span className={styles.heroLine}>Hard to break.</span>
-            </h1>
-            <p className={`${styles.lede} mt-8 max-w-xl text-lg leading-7 md:text-xl md:leading-8`}>
-              Illustriober builds websites, web apps and mobile apps for businesses that can&apos;t afford slow pages or leaked data. Based in Nairobi.
+            <TypedServices className={`${styles.display} pr-14 text-[clamp(2.1rem,9.4vw,4rem)] lg:text-[clamp(4rem,5.4vw,5.25rem)]`} />
+            <p className={`${styles.motto} mt-8 text-xl md:text-2xl`}>Fast to load. Ready to scale. Hard to break.</p>
+            <p className={`${styles.lede} mt-4 max-w-xl text-lg leading-7 md:text-xl md:leading-8`}>
+              For businesses that can&apos;t afford slow pages or leaked data. Based in Nairobi.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
               <Link className={styles.primaryAction} href="/enquiry">
